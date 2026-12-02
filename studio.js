@@ -18,6 +18,19 @@ const SERIAL_PROPS = ["locked", "adjust", "frame", "isIcon", "iconName", "placeh
 fabric.textureSize = 4096;            // allow photo filters on large images
 fabric.Object.NUM_FRACTION_DIGITS = 3;
 
+/* ---- Sharpness settings ---- */
+// Draw every item fresh instead of from a low-resolution cached copy (keeps text crisp)
+fabric.Object.prototype.objectCaching = false;
+// Use the browser's best quality when photos are shrunk or enlarged
+const drawImageSharp = fabric.Image.prototype._render;
+fabric.Image.prototype._render = function (ctx) {
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  return drawImageSharp.call(this, ctx);
+};
+const THUMB_SIZE = 360;               // pixel size of page thumbnails
+const TEMPLATE_THUMB_SIZE = 480;      // pixel size of template previews
+
 /* ---------------- Small helpers ---------------- */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -147,6 +160,8 @@ const blankPageJSON = (bg = "#FFFFFF") => ({ version: fabric.version, objects: [
 /* ---------------- Zoom ---------------- */
 function applyZoom(z) {
   zoom = clamp(z, 0.05, 4);
+  // Match the screen's sharpness (Windows display scaling, browser zoom, retina screens)
+  fabric.devicePixelRatio = window.devicePixelRatio || 1;
   canvas.setZoom(zoom);
   canvas.setDimensions({ width: Math.round(doc.width * zoom), height: Math.round(doc.height * zoom) });
   canvas.renderAll();   // resizing clears the drawing, so redraw right away
@@ -159,6 +174,11 @@ function fitZoom() {
   applyZoom(z > 0 ? z : 0.2);
 }
 window.addEventListener("resize", debounce(() => { fitZoom(); renderPages(); }, 150));
+// Re-draw sharply if the window moves to a screen with different scaling
+(function watchScreenScale() {
+  const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+  mq.addEventListener("change", () => { applyZoom(zoom); watchScreenScale(); }, { once: true });
+})();
 $("#zoom-in").onclick = () => applyZoom(zoom * 1.2);
 $("#zoom-out").onclick = () => applyZoom(zoom / 1.2);
 $("#zoom-fit").onclick = fitZoom;
@@ -343,7 +363,7 @@ function commitPage() {
   if (!p) return;
   p.json = canvas.toJSON(SERIAL_PROPS);
   try {
-    p.thumb = canvas.toDataURL({ format: "jpeg", quality: 0.6, multiplier: (150 / Math.max(doc.width, doc.height)) / zoom });
+    p.thumb = canvas.toDataURL({ format: "jpeg", quality: 0.8, multiplier: (THUMB_SIZE / Math.max(doc.width, doc.height)) / zoom });
     const img = $(`.page-thumb[data-p="${doc.current}"] img`);
     if (img) img.src = p.thumb;
     else if (!restoring) renderPages();
@@ -439,7 +459,7 @@ async function refreshThumbs() {
   for (let i = 0; i < doc.pages.length; i++) {
     if (job !== thumbJob) return;
     if (i === doc.current) continue;
-    const url = await renderPageToDataURL(doc.pages[i].json, { format: "jpeg", quality: 0.6, multiplier: 150 / Math.max(doc.width, doc.height) });
+    const url = await renderPageToDataURL(doc.pages[i].json, { format: "jpeg", quality: 0.8, multiplier: THUMB_SIZE / Math.max(doc.width, doc.height) });
     if (job !== thumbJob || !doc.pages[i]) return;
     doc.pages[i].thumb = url;
     const img = $(`.page-thumb[data-p="${i}"] img`);
@@ -843,7 +863,7 @@ function renderBackgroundPanel() {
    ============================================================= */
 function templateThumb(t) {
   const first = t.pages ? t.pages[0] : t;
-  const sc = 260 / Math.max(t.width, t.height);
+  const sc = TEMPLATE_THUMB_SIZE / Math.max(t.width, t.height);
   const st = new fabric.StaticCanvas(null, {
     width: Math.round(t.width * sc), height: Math.round(t.height * sc), enableRetinaScaling: false, renderOnAddRemove: false
   });
@@ -1678,7 +1698,8 @@ function updateDownloadSize() {
   const q = +$("#dl-quality").value || 1;
   const fmt = $("#dl-format").value;
   const n = doc.pages.length > 1 && $("#dl-pages").value === "all" ? doc.pages.length : 1;
-  let note = `Final size: ${doc.width * q} × ${doc.height * q} px`;
+  const m = fmt === "pdf" ? clamp(2400 / Math.max(doc.width, doc.height), q, 4) : q;
+  let note = `Final size: ${Math.round(doc.width * m)} × ${Math.round(doc.height * m)} px`;
   if (n > 1) note += fmt === "pdf" ? ` · ${n}-page PDF` : ` · ZIP with ${n} images`;
   $("#dl-size").textContent = note;
 }
@@ -1704,8 +1725,10 @@ async function buildExport(fmt, q, which) {
   commitPage();
   const idxs = which === "all" ? doc.pages.map((_, i) => i) : [doc.current];
   const imgFmt = fmt === "png" ? "png" : "jpeg";
+  // PDFs are usually printed or zoomed in, so render them at about 300 dpi (at least 2400 px on the long side)
+  const mult = fmt === "pdf" ? clamp(2400 / Math.max(doc.width, doc.height), q, 4) : q;
   const urls = [];
-  for (const i of idxs) urls.push(await renderPageToDataURL(doc.pages[i].json, { format: imgFmt, quality: 0.95, multiplier: q }));
+  for (const i of idxs) urls.push(await renderPageToDataURL(doc.pages[i].json, { format: imgFmt, quality: 0.95, multiplier: mult }));
   const name = slug(doc.name);
   if (fmt === "pdf") {
     const orient = doc.width > doc.height ? "landscape" : "portrait";
