@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studio | Shortcut Shop</title>
+  <meta name="description" content="Design social posts, planners, flyers, ebooks and presentations in your browser. Free to use, download as PNG, JPG or PDF.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Caveat:wght@400;700&family=DM+Serif+Display:ital@0;1&family=Dancing+Script:wght@400;700&family=Instrument+Serif:ital@0;1&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Merriweather:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&family=Oswald:wght@400;700&family=Pacifico&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Poppins:ital,wght@0,400;0,700;1,400;1,700&family=Raleway:ital,wght@0,400;0,700;1,400;1,700&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <a href="index.html" class="top-logo" title="Back to the shop">
+      <span class="logo-mark" aria-hidden="true">S</span>
+      <span class="top-logo-text">Studio</span>
+    </a>
+    <div class="top-divider"></div>
+    <label class="visually-hidden" for="doc-name">Design name</label>
+    <input id="doc-name" class="doc-name" value="Untitled design" spellcheck="false">
+    <div class="top-group">
+      <button class="icon-btn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" data-icon="undo" disabled></button>
+      <button class="icon-btn" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo" data-icon="redo" disabled></button>
+    </div>
+    <span class="save-status" id="save-status" role="status"></span>
+    <div class="top-spacer"></div>
+    <button class="icon-btn hide-sm" id="shortcuts-btn" title="Keyboard shortcuts" aria-label="Keyboard shortcuts" data-icon="keyboard"></button>
+    <button class="btn btn-ghost" id="new-design"><span data-icon="plus"></span><span class="hide-sm">New design</span></button>
+    <div class="dl-wrap">
+      <button class="btn btn-primary" id="dl-toggle" aria-expanded="false" aria-controls="dl-menu"><span data-icon="download"></span><span class="hide-sm">Download</span></button>
+      <div class="dl-menu" id="dl-menu" hidden>
+        <p class="dl-title">Download your design</p>
+        <label>File type
+          <select id="dl-format">
+            <option value="png">PNG (best quality)</option>
+            <option value="jpg">JPG (smaller file)</option>
+            <option value="pdf">PDF (for printing)</option>
+          </select>
+        </label>
+        <label id="dl-pages-wrap">Pages
+          <select id="dl-pages">
+            <option value="all">All pages</option>
+            <option value="current">Current page only</option>
+          </select>
+        </label>
+        <label>Quality
+          <select id="dl-quality">
+            <option value="1">Standard</option>
+            <option value="2" selected>High (2×)</option>
+            <option value="3">Print (3×)</option>
+          </select>
+        </label>
+        <p class="dl-size" id="dl-size"></p>
+        <button class="btn btn-primary btn-block" id="dl-go"><span data-icon="download"></span> Download</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app">
+    <!-- ================= LEFT RAIL ================= -->
+    <nav class="rail" aria-label="Tools">
+      <button class="rail-btn active" data-tab="templates"><span data-icon="layout"></span>Templates</button>
+      <button class="rail-btn" data-tab="elements"><span data-icon="shapes"></span>Elements</button>
+      <button class="rail-btn" data-tab="text"><span data-icon="type"></span>Text</button>
+      <button class="rail-btn" data-tab="uploads"><span data-icon="upload"></span>Uploads</button>
+      <button class="rail-btn" data-tab="background"><span data-icon="droplet"></span>Background</button>
+      <button class="rail-btn" data-tab="layers"><span data-icon="layers"></span>Layers</button>
+    </nav>
+
+    <!-- ================= SIDE PANEL ================= -->
+    <aside class="panel" id="panel">
+      <button class="panel-close icon-btn" id="panel-close" aria-label="Close panel" data-icon="close"></button>
+
+      <section data-panel="templates">
+        <h2>Templates</h2>
+        <label class="panel-search"><span data-icon="search"></span><span class="visually-hidden">Search templates</span>
+          <input type="search" id="tpl-search" placeholder="Search templates"></label>
+        <div class="chips" id="tpl-cats"></div>
+        <div class="tpl-grid" id="tpl-grid"><p class="panel-hint">Loading templates…</p></div>
+      </section>
+
+      <section data-panel="elements" hidden>
+        <h2>Elements</h2>
+        <label class="panel-search"><span data-icon="search"></span><span class="visually-hidden">Search elements</span>
+          <input type="search" id="el-search" placeholder="Search icons and stickers"></label>
+        <div id="el-browse">
+          <h3>Shapes</h3>
+          <div class="shape-grid" id="shape-grid"></div>
+          <h3>Color for new shapes & icons</h3>
+          <div class="swatches" id="shape-swatches"></div>
+          <h3>Photo frames</h3>
+          <div class="frame-grid" id="frame-grid"></div>
+          <p class="panel-hint">Add a frame, then drop a photo onto it or click <b>Replace</b>.</p>
+        </div>
+        <h3>Icons</h3>
+        <div class="icon-grid" id="icon-grid"></div>
+        <h3>Stickers</h3>
+        <div class="sticker-grid" id="sticker-grid"></div>
+        <p class="panel-hint" id="el-empty" hidden>Nothing found. Try another word.</p>
+      </section>
+
+      <section data-panel="text" hidden>
+        <h2>Text</h2>
+        <button class="add-text add-h" data-text="heading">Add a heading</button>
+        <button class="add-text add-sh" data-text="subheading">Add a subheading</button>
+        <button class="add-text add-b" data-text="body">Add a little bit of body text</button>
+        <h3>Font combinations</h3>
+        <div class="combo-grid" id="combo-grid"></div>
+        <p class="panel-hint">Select any text to change its font, add effects like shadows and outlines, or adjust spacing.</p>
+      </section>
+
+      <section data-panel="uploads" hidden>
+        <h2>Uploads</h2>
+        <label class="dropzone" id="dropzone">
+          <span data-icon="upload"></span>
+          <strong>Upload images</strong>
+          <span>Click to choose, or drag photos here<br>PNG, JPG, SVG or WEBP</span>
+          <input type="file" id="file-input" accept="image/*" multiple hidden>
+        </label>
+        <p class="panel-hint">Your images stay on this computer. Nothing is uploaded to a server. Tip: you can also paste an image with Ctrl+V.</p>
+        <div class="upload-grid" id="upload-grid"></div>
+      </section>
+
+      <section data-panel="background" hidden>
+        <h2>Background</h2>
+        <h3>Colors</h3>
+        <div class="swatches" id="bg-swatches"></div>
+        <label class="color-row">
+          <input type="color" id="bg-color" value="#ffffff">
+          <span>Pick any color</span>
+        </label>
+        <h3>Gradients</h3>
+        <div class="gradient-grid" id="gradient-grid"></div>
+        <p class="panel-hint">To use a photo as the background, add it to the page, then click <b>Fill page</b> in the toolbar.</p>
+      </section>
+
+      <section data-panel="layers" hidden>
+        <h2>Layers</h2>
+        <p class="panel-hint">The top of the list is the front of the page. Drag rows to reorder them.</p>
+        <div class="layers" id="layers-list"></div>
+      </section>
+    </aside>
+
+    <!-- ================= STAGE ================= -->
+    <section class="stage">
+      <div class="context" id="context" role="toolbar" aria-label="Edit selected item">
+        <!-- Nothing selected -->
+        <div class="ctx-group" data-show="none">
+          <span class="ctx-hint">Click anything on the page to edit it. Right-click for more options.</span>
+        </div>
+
+        <!-- Text -->
+        <div class="ctx-group" data-show="text">
+          <select id="font-family" class="ctx-select font-select" aria-label="Font"></select>
+          <div class="num-input">
+            <button class="icon-btn sm" id="size-down" aria-label="Smaller text" data-icon="minus"></button>
+            <input id="font-size" type="number" min="6" max="800" aria-label="Font size">
+            <button class="icon-btn sm" id="size-up" aria-label="Bigger text" data-icon="plus"></button>
+          </div>
+          <label class="color-chip" title="Text color"><input type="color" id="text-color" aria-label="Text color"><span class="chip-letter">A</span></label>
+          <button class="icon-btn" id="bold" aria-label="Bold" title="Bold (Ctrl+B)" data-icon="bold"></button>
+          <button class="icon-btn" id="italic" aria-label="Italic" title="Italic (Ctrl+I)" data-icon="italic"></button>
+          <button class="icon-btn" id="underline" aria-label="Underline" title="Underline (Ctrl+U)" data-icon="underline"></button>
+          <button class="icon-btn" id="text-align" aria-label="Text alignment" title="Alignment" data-icon="align-center"></button>
+          <button class="btn btn-ghost btn-sm" data-pop="pop-spacing"><span data-icon="spacing"></span>Spacing</button>
+          <button class="btn btn-ghost btn-sm" data-pop="pop-effects"><span data-icon="sparkle"></span>Effects</button>
+        </div>
+
+        <!-- Shapes -->
+        <div class="ctx-group" data-show="shape">
+          <label class="color-chip fill-chip" title="Fill color"><input type="color" id="fill-color" aria-label="Fill color"></label>
+          <label class="color-chip stroke-chip" title="Border color"><input type="color" id="stroke-color" aria-label="Border color"></label>
+          <label class="ctx-mini">Border
+            <select id="stroke-width" class="ctx-select">
+              <option value="0">None</option><option value="2">Thin</option><option value="6">Medium</option><option value="12">Thick</option>
+            </select>
+          </label>
+          <button class="btn btn-ghost btn-sm" id="no-fill">No fill</button>
+        </div>
+
+        <!-- Lines -->
+        <div class="ctx-group" data-show="line">
+          <label class="color-chip fill-chip" title="Line color"><input type="color" id="line-color" aria-label="Line color"></label>
+          <label class="ctx-mini">Thickness <input type="range" id="line-width" min="1" max="60"></label>
+          <label class="ctx-mini">Style
+            <select id="line-dash" class="ctx-select">
+              <option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Icons -->
+        <div class="ctx-group" data-show="icon">
+          <label class="color-chip fill-chip" title="Icon color"><input type="color" id="icon-color" aria-label="Icon color"></label>
+          <label class="ctx-mini">Thickness <input type="range" id="icon-width" min="0.5" max="4" step="0.25"></label>
+        </div>
+
+        <!-- Images -->
+        <div class="ctx-group" data-show="image">
+          <button class="btn btn-primary btn-sm" id="replace-img"><span data-icon="refresh"></span>Replace</button>
+          <input type="file" id="replace-input" accept="image/*" hidden>
+          <button class="btn btn-ghost btn-sm" id="crop-btn"><span data-icon="crop"></span>Crop</button>
+          <label class="ctx-mini">Frame
+            <select id="frame-select" class="ctx-select">
+              <option value="none">None</option><option value="circle">Circle</option><option value="oval">Oval</option>
+              <option value="square">Square</option><option value="rounded">Rounded</option><option value="arch">Arch</option>
+              <option value="star">Star</option><option value="heart">Heart</option>
+            </select>
+          </label>
+          <button class="btn btn-ghost btn-sm" data-pop="pop-adjust"><span data-icon="sliders"></span>Adjust</button>
+          <button class="icon-btn" id="flip-x" title="Flip" aria-label="Flip" data-icon="flip"></button>
+          <button class="btn btn-ghost btn-sm" id="set-bg-image"><span data-icon="maximize"></span>Fill page</button>
+        </div>
+
+        <!-- Several items selected -->
+        <div class="ctx-group" data-show="multi">
+          <button class="btn btn-ghost btn-sm" id="group-btn"><span data-icon="group"></span>Group</button>
+        </div>
+        <div class="ctx-group" data-show="group">
+          <button class="btn btn-ghost btn-sm" id="ungroup-btn"><span data-icon="ungroup"></span>Ungroup</button>
+        </div>
+
+        <!-- Shared by everything selected -->
+        <div class="ctx-group ctx-right" data-show="text shape line image icon multi group">
+          <button class="btn btn-ghost btn-sm" data-pop="pop-position"><span data-icon="position"></span>Position</button>
+          <label class="ctx-mini" title="Transparency"><span data-icon="opacity"></span>
+            <input type="range" id="opacity" min="5" max="100" aria-label="Transparency">
+          </label>
+          <button class="icon-btn" id="duplicate" title="Duplicate (Ctrl+D)" aria-label="Duplicate" data-icon="copy"></button>
+          <button class="icon-btn" id="lock" title="Lock" aria-label="Lock" data-icon="lock"></button>
+          <button class="icon-btn danger" id="delete" title="Delete (Del)" aria-label="Delete" data-icon="trash"></button>
+        </div>
+      </div>
+
+      <div class="workspace" id="workspace">
+        <div class="page" id="page"><canvas id="c"></canvas></div>
+      </div>
+
+      <div class="pages-bar" id="pages-bar">
+        <div class="pages-list" id="pages-list"></div>
+        <button class="add-page" id="add-page"><span data-icon="plus"></span>Add page</button>
+      </div>
+
+      <footer class="statusbar">
+        <span id="size-label"></span>
+        <div class="zoom">
+          <button class="icon-btn sm" id="zoom-out" aria-label="Zoom out" data-icon="minus"></button>
+          <button class="zoom-label" id="zoom-label" title="Fit to screen">100%</button>
+          <button class="icon-btn sm" id="zoom-in" aria-label="Zoom in" data-icon="plus"></button>
+          <button class="icon-btn sm" id="zoom-fit" aria-label="Fit to screen" title="Fit to screen" data-icon="fit"></button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- ================= POPOVERS ================= -->
+  <div class="popover" id="pop-position" hidden>
+    <p class="pop-title">Layer order</p>
+    <div class="pop-grid2">
+      <button class="pop-btn" data-arrange="front"><span data-icon="to-front"></span>Bring to front</button>
+      <button class="pop-btn" data-arrange="forward"><span data-icon="up"></span>Forward</button>
+      <button class="pop-btn" data-arrange="backward"><span data-icon="down"></span>Backward</button>
+      <button class="pop-btn" data-arrange="back"><span data-icon="to-back"></span>Send to back</button>
+    </div>
+    <p class="pop-title">Align <span id="align-target">to page</span></p>
+    <div class="pop-grid3">
+      <button class="pop-btn" data-align-to="left"><span data-icon="al-left"></span>Left</button>
+      <button class="pop-btn" data-align-to="center"><span data-icon="al-center"></span>Center</button>
+      <button class="pop-btn" data-align-to="right"><span data-icon="al-right"></span>Right</button>
+      <button class="pop-btn" data-align-to="top"><span data-icon="al-top"></span>Top</button>
+      <button class="pop-btn" data-align-to="middle"><span data-icon="al-middle"></span>Middle</button>
+      <button class="pop-btn" data-align-to="bottom"><span data-icon="al-bottom"></span>Bottom</button>
+    </div>
+  </div>
+
+  <div class="popover" id="pop-spacing" hidden>
+    <p class="pop-title">Spacing</p>
+    <label class="pop-slider">Letter spacing <input type="range" id="char-spacing" min="-100" max="1000" step="10"><output id="char-spacing-out"></output></label>
+    <label class="pop-slider">Line height <input type="range" id="line-height" min="0.7" max="2.5" step="0.05"><output id="line-height-out"></output></label>
+  </div>
+
+  <div class="popover" id="pop-effects" hidden>
+    <p class="pop-title">Text effects</p>
+    <div class="effect-grid">
+      <button class="effect" data-effect="none"><span class="fx fx-none">Ag</span>None</button>
+      <button class="effect" data-effect="shadow"><span class="fx fx-shadow">Ag</span>Shadow</button>
+      <button class="effect" data-effect="lift"><span class="fx fx-lift">Ag</span>Lift</button>
+      <button class="effect" data-effect="outline"><span class="fx fx-outline">Ag</span>Outline</button>
+      <button class="effect" data-effect="hollow"><span class="fx fx-hollow">Ag</span>Hollow</button>
+      <button class="effect" data-effect="neon"><span class="fx fx-neon">Ag</span>Neon</button>
+      <button class="effect" data-effect="highlight"><span class="fx fx-highlight">Ag</span>Highlight</button>
+    </div>
+    <label class="pop-row" id="effect-color-row">Effect color <input type="color" id="effect-color"></label>
+  </div>
+
+  <div class="popover" id="pop-adjust" hidden>
+    <p class="pop-title">Filters</p>
+    <div class="filter-grid">
+      <button class="pop-btn" data-preset="original">Original</button>
+      <button class="pop-btn" data-preset="bw">B&amp;W</button>
+      <button class="pop-btn" data-preset="sepia">Sepia</button>
+      <button class="pop-btn" data-preset="vivid">Vivid</button>
+      <button class="pop-btn" data-preset="fade">Fade</button>
+      <button class="pop-btn" data-preset="dramatic">Dramatic</button>
+    </div>
+    <p class="pop-title">Adjust</p>
+    <label class="pop-slider">Brightness <input type="range" data-adjust="brightness" min="-100" max="100"><output></output></label>
+    <label class="pop-slider">Contrast <input type="range" data-adjust="contrast" min="-100" max="100"><output></output></label>
+    <label class="pop-slider">Saturation <input type="range" data-adjust="saturation" min="-100" max="100"><output></output></label>
+    <label class="pop-slider">Blur <input type="range" data-adjust="blur" min="0" max="100"><output></output></label>
+  </div>
+
+  <!-- Right-click menu -->
+  <div class="ctxmenu" id="ctxmenu" role="menu" hidden></div>
+
+  <!-- ================= START SCREEN ================= -->
+  <div class="modal" id="start" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="start-title">
+      <button class="icon-btn modal-close" id="start-close" aria-label="Close" data-icon="close"></button>
+      <h1 id="start-title">What will you design today?</h1>
+      <button class="continue-btn" id="continue-btn" hidden><span data-icon="refresh"></span> Continue your last design</button>
+
+      <h2>Start blank</h2>
+      <div class="size-grid" id="size-grid"></div>
+      <form class="custom-size" id="custom-size">
+        <span>Custom size</span>
+        <input type="number" id="custom-w" min="50" max="5000" value="1200" aria-label="Width in pixels"> ×
+        <input type="number" id="custom-h" min="50" max="5000" value="800" aria-label="Height in pixels"> px
+        <button class="btn btn-ghost btn-sm" type="submit">Create</button>
+      </form>
+
+      <h2>Or start from a template</h2>
+      <div class="start-filter">
+        <label class="panel-search"><span data-icon="search"></span><span class="visually-hidden">Search templates</span>
+          <input type="search" id="start-search" placeholder="Search templates"></label>
+        <div class="chips" id="start-cats"></div>
+      </div>
+      <div class="tpl-grid tpl-grid-lg" id="start-tpl-grid"></div>
+    </div>
+  </div>
+
+  <!-- ================= CROP ================= -->
+  <div class="modal" id="crop-modal" hidden>
+    <div class="modal-card crop-card" role="dialog" aria-modal="true" aria-labelledby="crop-title">
+      <h2 class="crop-title" id="crop-title">Crop image</h2>
+      <p class="panel-hint">Drag the box to move it. Drag the corners to resize.</p>
+      <div class="crop-wrap">
+        <div class="crop-stage" id="crop-stage">
+          <img id="crop-img" alt="">
+          <div class="crop-box" id="crop-box">
+            <i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i>
+          </div>
+        </div>
+      </div>
+      <div class="crop-actions">
+        <div class="chips" id="crop-ratios">
+          <button class="chip active" data-ratio="free">Free</button>
+          <button class="chip" data-ratio="1">1:1</button>
+          <button class="chip" data-ratio="0.8">4:5</button>
+          <button class="chip" data-ratio="1.7778">16:9</button>
+          <button class="chip" data-ratio="0.5625">9:16</button>
+        </div>
+        <div class="crop-buttons">
+          <button class="btn btn-ghost" id="crop-cancel">Cancel</button>
+          <button class="btn btn-primary" id="crop-apply">Apply crop</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SHORTCUTS ================= -->
+  <div class="modal" id="shortcuts" hidden>
+    <div class="modal-card shortcuts-card" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+      <button class="icon-btn modal-close" id="shortcuts-close" aria-label="Close" data-icon="close"></button>
+      <h2 class="crop-title" id="shortcuts-title">Keyboard shortcuts</h2>
+      <dl class="shortcut-list">
+        <div><dt>Undo / Redo</dt><dd><kbd>Ctrl</kbd> <kbd>Z</kbd> / <kbd>Ctrl</kbd> <kbd>Y</kbd></dd></div>
+        <div><dt>Copy / Paste</dt><dd><kbd>Ctrl</kbd> <kbd>C</kbd> / <kbd>Ctrl</kbd> <kbd>V</kbd></dd></div>
+        <div><dt>Duplicate</dt><dd><kbd>Ctrl</kbd> <kbd>D</kbd></dd></div>
+        <div><dt>Select all</dt><dd><kbd>Ctrl</kbd> <kbd>A</kbd></dd></div>
+        <div><dt>Group / Ungroup</dt><dd><kbd>Ctrl</kbd> <kbd>G</kbd> / <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>G</kbd></dd></div>
+        <div><dt>Bold / Italic / Underline</dt><dd><kbd>Ctrl</kbd> <kbd>B</kbd> / <kbd>I</kbd> / <kbd>U</kbd></dd></div>
+        <div><dt>Move a little / a lot</dt><dd><kbd>Arrow keys</kbd> / <kbd>Shift</kbd> + <kbd>Arrows</kbd></dd></div>
+        <div><dt>Delete</dt><dd><kbd>Delete</kbd> or <kbd>Backspace</kbd></dd></div>
+        <div><dt>Zoom</dt><dd><kbd>Ctrl</kbd> + mouse wheel</dd></div>
+        <div><dt>Deselect / close</dt><dd><kbd>Esc</kbd></dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="studio-library.js"></script>
+  <script src="studio-templates.js"></script>
+  <script src="studio.js"></script>
+</body>
+</html>
